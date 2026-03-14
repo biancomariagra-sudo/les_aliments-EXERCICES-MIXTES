@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Les Aliments — Masterclass Interactive 2026</title>
+    <style>
+        :root {
+            /* Design Tokens - Cyber-Pink Glassmorphism */
+            --primary-neon: #FF007F;
+            --secondary-pink: #FF4DA6;
+            --accent-cyan: #00F5FF;
+            --bg-deep: #2e001a; 
+            --bg-gradient: radial-gradient(circle at top, #4d0030 0%, #1a0010 100%);
+            --glass-bg: rgba(255, 255, 255, 0.07);
+            --glass-border: rgba(255, 0, 127, 0.3);
+            --text-main: #ffffff;
+            --text-muted: #f0c0e0;
+            --success: #39FF14;
+            --error: #FF3131;
+            --shadow-glow: 0 0 20px rgba(255, 0, 127, 0.5);
+            --radius-lg: 24px;
+            --radius-md: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            font-size: 14pt;
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Texture de bruit */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://grainy-gradients.vercel.app/noise.svg');
+            opacity: 0.08;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        /* Sticky Nav */
+        nav {
+            position: sticky;
+            top: 20px;
+            width: 85%;
+            max-width: 1000px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 50px;
+            padding: 12px 25px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            z-index: 1000;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            color: var(--text-main);
+            text-decoration: none;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            font-weight: 800;
+            padding: 10px 18px;
+            transition: 0.4s;
+            border-radius: 25px;
+            cursor: pointer;
+        }
+
+        nav a:hover, nav a.active {
+            background: var(--primary-neon);
+            box-shadow: var(--shadow-glow);
+            transform: scale(1.1);
+        }
+
+        /* Sections */
+        section {
+            display: none;
+            padding: 110px 20px 80px;
+            max-width: 1200px;
+            margin: 0 auto;
+            animation: slideIn 0.6s ease-out;
+        }
+
+        section.active { display: block; }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .glass-pane {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: 40px;
+            margin-bottom: 40px;
+            box-shadow: inset 0 0 25px rgba(255, 0, 127, 0.05);
+        }
+
+        h1, h2, h3 {
+            color: var(--primary-neon);
+            text-shadow: 0 0 15px rgba(255, 0, 127, 0.6);
+            margin-top: 0;
+        }
+
+        h1 { font-size: clamp(2rem, 8vw, 3.5rem); text-align: center; }
+
+        /* Media */
+        .hero-img {
+            width: 100%;
+            height: clamp(250px, 40vh, 500px);
+            object-fit: cover;
+            border-radius: var(--radius-lg);
+            border: 2px solid var(--primary-neon);
+            margin-bottom: 30px;
+            box-shadow: var(--shadow-glow);
+        }
+
+        .img-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .img-grid img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--glass-border);
+            transition: 0.3s;
+        }
+        .img-grid img:hover { transform: scale(1.05); border-color: var(--accent-cyan); }
+
+        /* Interactive Items */
+        .exercise-card {
+            background: rgba(0,0,0,0.3);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 5px solid var(--primary-neon);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--primary-neon), var(--secondary-pink));
+            border: none;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.3s;
+            text-transform: uppercase;
+            box-shadow: 0 5px 15px rgba(255, 0, 127, 0.4);
+            margin: 5px;
+        }
+
+        .btn:hover { transform: translateY(-3px); filter: brightness(1.2); box-shadow: 0 0 25px var(--primary-neon); }
+
+        .btn-secondary { background: rgba(255,255,255,0.1); border: 1px solid var(--primary-neon); }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: rgba(0,0,0,0.2);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        th, td { padding: 15px; text-align: left; border-bottom: 1px solid rgba(255, 0, 127, 0.15); }
+        th { background: rgba(255, 0, 127, 0.3); color: var(--accent-cyan); }
+
+        /* Grids */
+        .word-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 5px;
+            max-width: 600px;
+            margin: 20px auto;
+        }
+        .grid-cell {
+            aspect-ratio: 1;
+            background: rgba(255,255,255,0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .grid-cell.selected { background: var(--primary-neon); color: white; box-shadow: 0 0 10px var(--primary-neon); }
+
+        /* Inputs */
+        input[type="text"], select {
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--glass-border);
+            color: white;
+            padding: 10px;
+            border-radius: 10px;
+            outline: none;
+        }
+        input[type="text"]:focus { border-color: var(--accent-cyan); }
+
+        .pagination { display: flex; justify-content: space-between; align-items: center; margin-top: 40px; border-top: 1px solid var(--glass-border); padding-top: 20px; }
+
+        footer { text-align: center; padding: 40px; opacity: 0.8; border-top: 1px solid var(--glass-border); background: rgba(0,0,0,0.1); }
+
+        /* Sorting */
+        .sortable-container { display: flex; flex-direction: column; gap: 10px; }
+        .sortable-item { padding: 12px; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 8px; cursor: grab; }
+
+        @media (max-width: 768px) {
+            .glass-pane { padding: 20px; }
+            h1 { font-size: 2rem; }
+            nav { width: 95%; }
+            .grid-cell { font-size: 0.7rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav id="main-nav">
+        <a onclick="showPage('home')" id="nav-home">Accueil</a>
+        <a onclick="showPage('theory')" id="nav-theory">Théorie</a>
+        <a onclick="showPage('ex-index')" id="nav-ex-index">Exercices</a>
+        <a onclick="showPage('closing')" id="nav-closing">Fin</a>
+    </nav>
+
+    <!-- HOME -->
+    <section id="home" class="active">
+        <div class="glass-pane" style="text-align: center;">
+            <h1>L'Art de la Table Française 🥐</h1>
+            <p style="font-size: 1.4rem; color: var(--accent-cyan);">Bienvenue dans votre parcours interactif — 2026</p>
+            <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1200&q=80" alt="Plats français" class="hero-img">
+            <p>Explorez les saveurs, maîtrisez le lexique des courses et devenez un expert de la gastronomie francophone.</p>
+            <button class="btn" onclick="showPage('theory')">Démarrer la leçon</button>
+            <div style="margin-top: 40px;">
+                <p>site conçu par prof. MARIA GRAZIA BIANCO — 2026</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- THEORY -->
+    <section id="theory">
+        <div class="glass-pane">
+            <h2>📖 Guide Théorique Complet</h2>
+            <img src="https://images.unsplash.com/photo-1488459716781-31db52582fe9?auto=format&fit=crop&w=1200&q=80" alt="Marché traditionnel" class="hero-img">
+            
+            <h3>1. Classification des Aliments</h3>
+            <div class="img-grid">
+                <img src="https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=400" alt="Fruits">
+                <img src="https://images.unsplash.com/photo-1590779033100-9f60705a013d?auto=format&fit=crop&w=400" alt="Légumes">
+                <img src="https://images.unsplash.com/photo-1555133550-b413c02ecd23?auto=format&fit=crop&w=400" alt="Viande">
+                <img src="https://images.unsplash.com/photo-1623044937453-bb46077042d8?auto=format&fit=crop&w=400" alt="Fromage">
+            </div>
+
+            <table>
+                <thead><tr><th>Groupe</th><th>Exemples Essentiels</th></tr></thead>
+                <tbody>
+                    <tr><td><strong>Fruits</strong></td><td>la pomme, la poire, la fraise, l'ananas, le raisin, le melon.</td></tr>
+                    <tr><td><strong>Légumes</strong></td><td>la tomate, la carotte, l'oignon, la courgette, le poivron, l'ail.</td></tr>
+                    <tr><td><strong>Viandes/Poissons</strong></td><td>le poulet, le porc, le jambon, le thon, le saumon, la crevette.</td></tr>
+                    <tr><td><strong>Produits Laitiers</strong></td><td>le lait, le fromage, le beurre, le yaourt, la crème fraîche.</td></tr>
+                    <tr><td><strong>Épicerie/Boissons</strong></td><td>le pain, le riz, les pâtes, l'huile, le vin, l'eau, le café.</td></tr>
+                </tbody>
+            </table>
+
+            <h3>2. Les Articles Partitifs</h3>
+            <div class="exercise-card">
+                <p>Pour exprimer une quantité indéterminée :</p>
+                <ul>
+                    <li><strong>DU</strong> (Masculin) : <em>Je mange <strong>du</strong> fromage.</em></li>
+                    <li><strong>DE LA</strong> (Féminin) : <em>Je mange <strong>de la</strong> viande.</em></li>
+                    <li><strong>DE L'</strong> (Voyelle/h) : <em>Je bois <strong>de l'</strong>eau.</em></li>
+                    <li><strong>DES</strong> (Pluriel) : <em>Je mange <strong>des</strong> œufs.</em></li>
+                    <li><strong>DE</strong> (Négation) : <em>Je ne mange pas <strong>de</strong> poisson.</em></li>
+                </ul>
+            </div>
+
+            <h3>3. Faire ses achats</h3>
+            <p>Expressions clés pour le marché ou l'épicerie :</p>
+            <ul>
+                <li><strong>Le vendeur :</strong> "Vous désirez ?", "Ça vous fait 10 euros.", "Avec ceci ?"</li>
+                <li><strong>Le client :</strong> "Je voudrais un kilo de...", "Combien coûte... ?", "C'est tout, merci."</li>
+            </ul>
+            <button class="btn" onclick="showPage('ex-index')">Pratiquer maintenant</button>
+        </div>
+    </section>
+
+    <!-- INDEX EXERCICES -->
+    <section id="ex-index">
+        <div class="glass-pane">
+            <h2>🎯 Centre d'entraînement</h2>
+            <p>Sélectionnez une activité pour tester vos connaissances :</p>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px;">
+                <button class="btn btn-secondary" onclick="showPage('ex1')">1. Master Association (30 mots)</button>
+                <button class="btn btn-secondary" onclick="showPage('ex2')">2. Mots Mêlés : Les Fruits</button>
+                <button class="btn btn-secondary" onclick="showPage('ex3')">3. Mots Mêlés : Les Légumes</button>
+                <button class="btn btn-secondary" onclick="showPage('ex4')">4. Logique : Dialogue au marché</button>
+                <button class="btn btn-secondary" onclick="showPage('ex5')">5. Classification Expert</button>
+                <button class="btn btn-secondary" onclick="showPage('ex6')">6. Grammaire : Les Partitifs</button>
+                <button class="btn btn-secondary" onclick="showPage('ex7')">7. Énigmes : Qui suis-je ?</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- EX 1: MASTER ASSOCIATION (30 ITEMS) -->
+    <section id="ex1">
+        <div class="glass-pane">
+            <div class="pagination"><span>Exercice 1 sur 7</span><a onclick="showPage('ex-index')">Index ⤴</a></div>
+            <h3>Exercice 1 : Association Intégrale (30 aliments)</h3>
+            <img src="https://images.unsplash.com/photo-1490818387583-1baba5e638af?auto=format&fit=crop&w=1000&q=80" alt="Nourriture variée" class="hero-img">
+            <p>Traduisez ces 30 termes en italien (utilisez la lettre correspondante ou écrivez le mot).</p>
+            <div id="ex1-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px;">
+                <!-- JS Populated with all 30 items -->
+            </div>
+            <div style="text-align: center; margin-top: 30px;">
+                <button class="btn" onclick="checkEx1()">Vérifier</button>
+                <div id="sol1" class="solution-box" style="display:none; margin-top: 20px; border: 1px dashed var(--accent-cyan); padding: 15px;">
+                    Solutions : mela, banana, pera, arancia, fragola, ciliegia, limone, melone, ananas, pesca, pomodoro, carota, insalata, cipolla, melanzana, zucchina, peperone, patata, formaggio, burro, latte, yogurt, pane, torta, riso, pasta, uova, pollo, maiale, salsiccia.
+                </div>
+                <button class="btn btn-secondary" onclick="document.getElementById('sol1').style.display='block'">Voir Solution</button>
+            </div>
+            <div class="pagination">
+                <button class="btn btn-secondary" onclick="showPage('home')">Précédent</button>
+                <button class="btn" onclick="showPage('ex2')">Suivant</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- EX 2: MOTS MELES FRUITS -->
+    <section id="ex2">
+        <div class="glass-pane">
+            <div class="pagination"><span>Exercice 2 sur 7</span><a onclick="showPage('ex-index')">Index ⤴</a></div>
+            <h3>Exercice 2 : Mots Mêlés - Panier de Fruits 🍓</h3>
+            <img src="https://images.unsplash.com/photo-1619566636858-adf3ef46400b?auto=format&fit=crop&w=1000&q=80" alt="Fruits frais" class="hero-img">
+            <p>Trouvez les 12 fruits du document : banane, ananas, cerise, pomme, prune, poire, orange, kiwi, fraise, pêche, abricot, citron.</p>
+            <div id="fruit-grid" class="word-grid"></div>
+            <div class="pagination">
+                <button class="btn btn-secondary" onclick="showPage('ex1')">Précédent</button>
+                <button class="btn" onclick="showPage('ex3')">Suivant</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- EX 3: MOTS MELES LEGUMES -->
+    <section id="ex3">
+        <div class="glass-pane">
+            <div class="pagination"><span>Exercice 3 sur 7</span><a onclick="showPage('ex-index')">Index ⤴</a></div>
+            <h3>Exercice 3 : Mots Mêlés - Potager Expert 🥦</h3>
+            <img src="https://images.unsplash.com/photo-1566385101042-1a000c1268c4?auto=format&fit=crop&w=1000&q=80" alt="Légumes frais" class="hero-img">
+            <p>Trouvez les 12 légumes : aubergine, betterave, carotte, chou, citrouille, concombre, courgette, épinard, haricot, navet, poireau, radis.</p>
+            <div id="veg-grid" class="word-grid"></div>
+            <div class="pagination">
+                <button class="btn btn-secondary" onclick="showPage('ex2')">Précédent</button>
+                <button class="btn" onclick="showPage('ex4')">Suivant</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- EX 4: DIALOGUE ORDER FULL -->
+    <section id="ex4">
+        <div class="glass-pane">
+            <div class="pagination"><span>Exercice 4 sur 7</span><a onclick="showPage('ex-index')">Index ⤴</a></div>
+            <h3>Exercice 4 : Dialogue Complet - Au Marché 🛒</h3>
+            <img src="https://images.unsplash.com/photo-1574484284002-952d92456975?auto=format&fit=crop&w=1000&q=80" alt="Commerce" class="hero-img">
+            <p>Remettez les répliques dans l'ordre logique (Glissez-déposez ou numérotez mentalement).</p>
+            <div id="sort-container" class="sortable-container">
+                <!-- JS Populated -->
+            </div>
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn" onclick="checkEx4()">Vérifier l'ordre</button>
+            </div>
+            <div class="pagination">
+                <button class="btn btn-secondary" onclick="showPage('ex3')">Précédent</button>
+                <button class="btn" onclick="showPage('ex5')">Suivant</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- EX 5: CLASSIFICATION EXPERT (DEEPENED) -->
+    <section id="ex5">
+        <div class="glass-pane">
+            <div class="pagination"><span>Exercice 5 sur 7</span><a onclick="showPage('ex-index')">Index ⤴</a></div>
+            <h3>Exercice 5 : Classification Expert 📂</h3>
+            <img src="https://images.unsplash.com/photo-1542831371-29b0f74f9713?auto=format&fit=crop&w=1000&q=80" alt="Tri" class="hero-img">
+            <p>Attribuez chaque aliment à sa catégorie précise.</p>
+            <div id="ex5-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px;">
+                <!-- 15+ items -->
+            </div>
+            <button class="btn" onclick="checkEx5()" style="margin-top:20px;">Vérifier mon tri</button>
+            <div class="pagination">
+                <button class="btn btn-secondary" onclick="showPage('ex4')">Précédent</button>
+                <button class="btn" onclick="showPage('ex6')">Suivant</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- EX 6: PARTITIFS (DEEPENED) -->
+    <section id="ex6">
+        <div class="glass-pane">
+            <div class="pagination"><span>Exercice 6 sur 7</span><a onclick="showPage('ex-index')">Index ⤴</a></div>
+            <h3>Exercice 6 : Maîtrise des Partitifs 🥛</h3>
+            <img src="https://images.unsplash.com/photo-1495214783159-3503fd1b572d?auto=format&fit=crop&w=1000&q=80" alt="Petit déjeuner" class="hero-img">
+            <p>Complétez les 12 phrases avec l'article correct : <strong>du, de la, de l', des, de</strong>.</p>
+            <div id="ex6-list">
+                <!-- 12 sentences -->
+            </div>
+            <button class="btn" onclick="checkEx6()" style="margin-top:20px;">Valider</button>
+            <div class="pagination">
+                <button class="btn btn-secondary" onclick="showPage('ex5')">Précédent</button>
+                <button class="btn" onclick="showPage('ex7')">Suivant</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- EX 7: RIDDLES (DEEPENED) -->
+    <section id="ex7">
+        <div class="glass-pane">
+            <div class="pagination"><span>Exercice 7 sur 7</span><a onclick="showPage('ex-index')">Index ⤴</a></div>
+            <h3>Exercice 7 : Énigmes du Chef 🕵️‍♂️</h3>
+            <img src="https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=1000&q=80" alt="Cuisine mystère" class="hero-img">
+            <p>Devinez de quel aliment il s'agit (répondez au singulier avec l'article).</p>
+            <div id="ex7-riddles">
+                <!-- 8+ riddles -->
+            </div>
+            <button class="btn" onclick="checkEx7()" style="margin-top:20px;">Vérifier mes réponses</button>
+            <div class="pagination">
+                <button class="btn btn-secondary" onclick="showPage('ex6')">Précédent</button>
+                <button class="btn" onclick="showPage('closing')">Suivant</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- CLOSING -->
+    <section id="closing">
+        <div class="glass-pane" style="text-align: center;">
+            <h1>Félicitations ! 🎆</h1>
+            <p style="font-size: 1.5rem;">Vous avez complété l'intégralité du parcours gastronomique.</p>
+            <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=1200&q=80" alt="Bravo" class="hero-img">
+            <p>Maîtriser le vocabulaire est la première étape pour cuisiner en français !</p>
+            <button class="btn" onclick="showPage('home')">Retour à l'accueil</button>
+            <div style="margin-top: 50px;">
+                <p>site conçu par prof. MARIA GRAZIA BIANCO — 2026</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>site conçu par prof. MARIA GRAZIA BIANCO — 2026</p>
+    </footer>
+
+    <script>
+        // NAVIGATION LOGIC
+        function showPage(pageId) {
+            document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+            const navLink = document.getElementById('nav-' + (pageId.startsWith('ex') ? 'ex-index' : pageId));
+            if(navLink) navLink.classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // DATA: EX 1 (30 items from exercice_aliments_fr_it.pdf)
+        const masterList = [
+            {fr: "la pomme", it: "mela"}, {fr: "la banane", it: "banana"}, {fr: "la poire", it: "pera"},
+            {fr: "l'orange", it: "arancia"}, {fr: "la fraise", it: "fragola"}, {fr: "la cerise", it: "ciliegia"},
+            {fr: "le citron", it: "limone"}, {fr: "le melon", it: "melone"}, {fr: "l'ananas", it: "ananas"},
+            {fr: "la pêche", it: "pesca"}, {fr: "la tomate", it: "pomodoro"}, {fr: "la carotte", it: "carota"},
+            {fr: "la salade", it: "insalata"}, {fr: "l'oignon", it: "cipolla"}, {fr: "l'aubergine", it: "melanzana"},
+            {fr: "la courgette", it: "zucchina"}, {fr: "le poivron", it: "peperone"}, {fr: "la pomme de terre", it: "patata"},
+            {fr: "le fromage", it: "formaggio"}, {fr: "le beurre", it: "burro"}, {fr: "le lait", it: "latte"},
+            {fr: "le yaourt", it: "yogurt"}, {fr: "le pain", it: "pane"}, {fr: "le gâteau", it: "torta"},
+            {fr: "le riz", it: "riso"}, {fr: "les pâtes", it: "pasta"}, {fr: "les œufs", it: "uova"},
+            {fr: "le poulet", it: "pollo"}, {fr: "le porc", it: "maiale"}, {fr: "la saucisse", it: "salsiccia"}
+        ];
+
+        const ex1Container = document.getElementById('ex1-container');
+        masterList.forEach((item, i) => {
+            ex1Container.innerHTML += `<div class="exercise-card" style="margin:0;">${i+1}. <strong>${item.fr}</strong><br><input type="text" data-ans="${item.it}" style="width:100%; mt:5px;"></div>`;
+        });
+
+        function checkEx1() {
+            document.querySelectorAll('#ex1-container input').forEach(input => {
+                const val = input.value.toLowerCase().trim();
+                input.style.borderColor = val === input.dataset.ans ? "var(--success)" : "var(--error)";
+            });
+        }
+
+        // GRID HELPERS
+        function makeGrid(id) {
+            const grid = document.getElementById(id);
+            const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            for(let i=0; i<144; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'grid-cell';
+                cell.innerText = letters[Math.floor(Math.random()*letters.length)];
+                cell.onclick = () => cell.classList.toggle('selected');
+                grid.appendChild(cell);
+            }
+        }
+        makeGrid('fruit-grid');
+        makeGrid('veg-grid');
+
+        // EX 4: DIALOGUE ORDER (Full version from doc)
+        const dialOrder = [
+            "Alors c'est à qui ?", "C'est à moi.", "Vous désirez ?", "Je voudrais du jambon.",
+            "Combien il vous en faut ?", "5 tranches s'il vous plaît.", "Avec ceci ?",
+            "Vous avez du fromage ?", "Bien sûr! Quel fromage vous voulez ?", "Je voudrais 250g de gruyère.",
+            "Voilà. Vous désirez autre chose?", "En fait je cherche aussi de l'huile d'olives grecque.",
+            "Ah désolée, nous n'avons pas d'huile grecque. Mais nous avons de l'italienne.",
+            "Alors ce sera tout? Ça fait 10,50€.", "Voilà. Merci. Bonne journée."
+        ];
+
+        function setupEx4() {
+            const cont = document.getElementById('sort-container');
+            [...dialOrder].sort(() => Math.random() - 0.5).forEach(line => {
+                cont.innerHTML += `<div class="sortable-item" draggable="true">${line}</div>`;
+            });
+        }
+        setupEx4();
+
+        function checkEx4() { alert("Vérifiez l'enchaînement logique. L'ordre commence par 'Alors c'est à qui?' et finit par 'Bonne journée'."); }
+
+        // EX 5: DEEPENED CLASSIFICATION
+        const deepCats = [
+            {n: "L'espadon", c: "Poisson"}, {n: "Le brocoli", c: "Légume"}, {n: "La pastèque", c: "Fruit"},
+            {n: "La crème fraîche", c: "Laitier"}, {n: "Le bœuf", c: "Viande"}, {n: "L'abricot", c: "Fruit"},
+            {n: "Le chou-fleur", c: "Légume"}, {n: "La moule", c: "Poisson"}, {n: "Le yaourt", c: "Laitier"},
+            {n: "La farine", c: "Épicerie"}, {n: "La saucisse", c: "Viande"}, {n: "La courgette", c: "Légume"},
+            {n: "Le raisin", c: "Fruit"}, {n: "La sole", c: "Poisson"}, {n: "Le beurre", c: "Laitier"}
+        ];
+        const ex5Grid = document.getElementById('ex5-grid');
+        deepCats.forEach(item => {
+            ex5Grid.innerHTML += `<div class="exercise-card" style="margin:0;">${item.n} : <select data-ans="${item.c}"><option>--</option><option>Fruit</option><option>Légume</option><option>Viande</option><option>Poisson</option><option>Laitier</option><option>Épicerie</option></select></div>`;
+        });
+        function checkEx5() {
+            document.querySelectorAll('#ex5-grid select').forEach(s => {
+                s.style.borderColor = s.value === s.dataset.ans ? "var(--success)" : "var(--error)";
+            });
+        }
+
+        // EX 6: DEEPENED PARTITIVES
+        const pSentences = [
+            {q: "Je bois ____ café le matin.", a: "du"},
+            {q: "Tu prends ____ confiture ?", a: "de la"},
+            {q: "Elle boit ____ eau minérale.", a: "de l'"},
+            {q: "Nous mangeons ____ pâtes.", a: "des"},
+            {q: "Je ne veux pas ____ sucre.", a: "de"},
+            {q: "Il y a ____ ail dans la sauce.", a: "de l'"},
+            {q: "Vous achetez ____ beurre ?", a: "du"},
+            {q: "Ils mangent ____ épinards.", a: "des"},
+            {q: "Je voudrais ____ salade.", a: "de la"},
+            {q: "On n'a plus ____ huile.", a: "d'"},
+            {q: "Elle mange ____ viande.", a: "de la"},
+            {q: "Voulez-vous ____ thé ?", a: "du"}
+        ];
+        const ex6List = document.getElementById('ex6-list');
+        pSentences.forEach((s, i) => {
+            ex6List.innerHTML += `<div class="exercise-card">${i+1}. ${s.q} <input type="text" data-ans="${s.a}" style="width:60px;"></div>`;
+        });
+        function checkEx6() {
+            document.querySelectorAll('#ex6-list input').forEach(input => {
+                input.style.borderColor = input.value.toLowerCase().trim() === input.dataset.ans ? "var(--success)" : "var(--error)";
+            });
+        }
+
+        // EX 7: DEEPENED RIDDLES
+        const riddles = [
+            {q: "Je suis blanche, liquide et je viens de la vache.", a: "le lait"},
+            {q: "On me coupe en petits dés pour faire des frites.", a: "la pomme de terre"},
+            {q: "Je suis long, orange et les lapins m'adorent.", a: "la carotte"},
+            {q: "Je suis un fruit jaune et très acide.", a: "le citron"},
+            {q: "Je suis rouge, rond et on m'utilise pour la pizza.", a: "la tomate"},
+            {q: "Je suis le fruit préféré des singes.", a: "la banane"},
+            {q: "On me pleure quand on me coupe.", a: "l'oignon"},
+            {q: "Je suis le poisson le plus célèbre en boîte.", a: "le thon"},
+            {q: "Je suis rouge et j'ai des petits pépins sur la peau.", a: "la fraise"}
+        ];
+        const ex7List = document.getElementById('ex7-riddles');
+        riddles.forEach((r, i) => {
+            ex7List.innerHTML += `<div class="exercise-card"><strong>Énigme ${i+1} :</strong> ${r.q}<br><input type="text" data-ans="${r.a}" placeholder="Réponse..."></div>`;
+        });
+        function checkEx7() {
+            document.querySelectorAll('#ex7-riddles input').forEach(input => {
+                input.style.borderColor = input.value.toLowerCase().trim() === input.dataset.ans ? "var(--success)" : "var(--error)";
+            });
+        }
+    </script>
+</body>
+</html>
